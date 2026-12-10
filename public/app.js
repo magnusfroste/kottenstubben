@@ -254,7 +254,7 @@
 
   function nyUppgift() {
     S.p = uppgift(S.niva, S.p ? S.p.ratt : null);
-    S.klar = false; S.fel = 0; S.visaRatt = false; S.sistaVal = null;
+    S.klar = false; S.fel = 0; S.visaRatt = false; S.sistaVal = null; S.tur = (S.tur || 0) + 1;
     S.kotten = "hem";
     kottenByt("glad");
     ritaScen(); ritaPrickar();
@@ -275,9 +275,14 @@
       setTimeout(function () { ljud(780, 0.14, "sine"); }, 130);
       setTimeout(function () { ljud(1040, 0.18, "sine"); }, 260);
       sag(S.p.text);
+      /* vidare först när rösten har läst klart – och bara om barnet är kvar på samma uppgift */
+      var tur = S.tur;
       setTimeout(function () {
-        kottenByt("glad");
-        if (S.item >= RUNDA) rundaKlar(); else nyUppgift();
+        window.__rostNar(function () {
+          if (tur !== S.tur || S.skarm !== "spel") return;
+          kottenByt("glad");
+          if (S.item >= RUNDA) rundaKlar(); else nyUppgift();
+        });
       }, 2400);
     } else {
       S.fel++;
@@ -291,10 +296,14 @@
         ritaScen();
         sag("Titta här. " + S.p.text);
         kottenByt("tanker");
+        var tur2 = S.tur;
         setTimeout(function () {
-          S.item++; S.klar = true;
-          kottenByt("glad");
-          if (S.item >= RUNDA) rundaKlar(); else nyUppgift();
+          window.__rostNar(function () {
+            if (tur2 !== S.tur || S.skarm !== "spel") return;
+            S.item++; S.klar = true;
+            kottenByt("glad");
+            if (S.item >= RUNDA) rundaKlar(); else nyUppgift();
+          });
         }, 3000);
       } else {
         sag("Titta på bilden. " + S.p.fragaText);
